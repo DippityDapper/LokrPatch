@@ -28,7 +28,7 @@ Keep the fix elsewhere when it:
 - Adds editor or menu UI (`LokrCharacterLab`, `SimpleUI` consumers).
 - Unlocks a shipped-but-disabled feature (`LokrEncyclopedia`).
 
-## Current patches (v1.0.11)
+## Current patches (v1.0.20)
 
 **Duplicate hero skills on save load** — `UnitAddSkillPatches` + `HeroRegenerateFakeUnitPatches` + `HeroSkillSanitizer`. See [`classes.md`](classes.md).
 
@@ -85,6 +85,41 @@ do not shift into the gold legend frame; core empty slots show Official Pack
 exists; an in-progress adventure brief paints run heroes, not the roster. See
 [`../../docs/issues/resolved/party-stow-shifts-remaining-into-wrong-slots.md`](../../docs/issues/resolved/party-stow-shifts-remaining-into-wrong-slots.md).
 
+**Cinematic null unit (1.0.12 / 1.0.20)** — `CinematicOverrideAnimationNullUnitPatch`
+skips `CinematicHelper.OverrideAnimationI` and both `PlayInstantAnimation`
+overloads when the unit view is null, and swallows a leftover
+`CinematicItemLuaInstant.Run` throw so skip-fade can still dismiss.
+
+**Darkness bar HUD (1.0.13)** — `DarknessBarMapHudPatch` spawns the missing
+map `DarknessBar` under SafeArea (top center, 32px padding) when `StarsBar`
+starts, and makes `OpenPanel` activate content so perk UI can hide/restore
+it. Vanilla never placed the GameObject in `krlegendsmap_roguelike`.
+Fill is sized from the current band's counter (1.0.15); a 1x1
+`Image.Type.Filled` sprite was painting the whole track at level 0.
+
+**Darkness global quests (1.0.14)** — `DarknessGlobalQuestsPatch` assigns
+`darkness_cost`, `check_darkness_rising`, and `darkness_effects` on map
+start (new runs and existing saves). Those Lua definitions still load, but
+every adventure's `globalQuests` list comments them out, so walking nodes
+never called `ChangeDarkness`. `DarknessBarLookupPatch` also spawns the HUD
+if Lua `PunchEye`s before `StarsBar.Start`.
+
+**Vanilla cheats (1.0.16 / 1.0.17)** — `VanillaCheatsPatch` adds a null-safe
+MapCheats bag to SRDebugger Options (`DarknessLevel`, `DarknessCounter`,
+`ChallengeCheats`, ToggleDebugPanel). Registering the full vanilla
+`DefaultContainer` NREd off the map and blocked Ctrl+Shift+F3. Ctrl+Shift+F8
+toggles `DEBUG_PANEL_ENABLED` from any scene (plugin Update plus game input
+loops); the DebugPanel body only appears in scenes that have one.
+Ctrl+Shift+F3 is also registered on <c>GameInputPoll</c> (1.0.18) so Options
+opens through the mod input path when vanilla SRDebugger shortcuts do not.
+Registration now tracks the specific `OptionsServiceImpl` instance it last
+succeeded against instead of a one-shot flag (1.0.19): SRDebugger's own
+`SRDebugService` constructor can NRE at boot right after ours runs, which
+discards that instance and leaves a fresh, empty one by the time Options
+actually opens — a permanent flag silently skipped every retry hook after
+that first, doomed instance, so MapCheats never showed up in Options. See
+[`../../docs/issues/resolved/srdebugger-mapcheats-lost-after-boot-crash.md`](../../docs/issues/resolved/srdebugger-mapcheats-lost-after-boot-crash.md).
+
 ## In this folder
 
 - [`layout.md`](layout.md) — file structure
@@ -95,8 +130,9 @@ exists; an in-progress adventure brief paints run heroes, not the roster. See
 ## Plugin metadata
 
 `LokrPatchPlugin.cs`: `Guid = "com.lokrmodding.patch"`,
-`Name = "LoKR Patch"`, `Version = "1.0.11"`.
+`Name = "LoKR Patch"`, `Version = "1.0.20"`.
 
-**No `[BepInDependency]`** — loads with BepInEx alone; references only
-`Ironhide.Legends` and Harmony. Safe to ship alongside every other plugin in
+**No `[BepInDependency]`** on mod content — loads with BepInEx alone for fixes; references
+`Ironhide.Legends`, Harmony, and (since 1.0.18) `LokrModAPI` only for
+`GameInputPoll` hotkeys (Ctrl+Shift+F3 SRDebugger Options). Safe to ship alongside every other plugin in
 this solution; uninstalling mod content plugins does not remove base-game fixes.

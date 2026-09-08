@@ -35,7 +35,11 @@ LokrPatch/
     ├── HeroProgressWindowPatch.cs
     ├── MapStartStartingHeroesPatch.cs
     ├── MapHudModifierConfigPatch.cs
-    └── ProgressionHelpPopupPatch.cs
+    ├── ProgressionHelpPopupPatch.cs
+    ├── CinematicOverrideAnimationNullUnitPatch.cs
+    ├── DarknessBarMapHudPatch.cs
+    ├── DarknessGlobalQuestsPatch.cs
+    └── VanillaCheatsPatch.cs
 ```
 
 New vanilla fixes → focused class under `Patches/`.

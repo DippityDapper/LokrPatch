@@ -5,4 +5,8 @@
     <RootNamespace>LokrPatch</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\LokrModAPI\LokrModAPI.csproj" Private="false" />
+  </ItemGroup>
+
 </Project>
